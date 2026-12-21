@@ -23,7 +23,7 @@ const API = 'https://wheel-access.riggewheel.workers.dev';
 const LINKS = { gift: 'TODO_STRIPE_GIFT' };   // $4.99 Stripe payment link
 ```
 Stripe payment link must redirect after payment to
-`https://oferaltman11-spec.github.io/open-when-letters/?session_id={CHECKOUT_SESSION_ID}`.
+`https://mosaicstudioshq.com/open-when-letters/?session_id={CHECKOUT_SESSION_ID}`.
 The site appends `?client_reference_id=<h>` (h = first 16 hex of SHA-256 of the `g` string).
 
 ## Data format (URL fragment `#g=`)
@@ -33,7 +33,7 @@ THEMES / SEALS / FONTS order must stay identical in index.html and view/index.ht
 Budget: `g` ≤ 6000 chars (meter in the builder; ~8k+ characters of text fit).
 
 ## Base URL
-Canonical/OG/sitemap/JSON-LD use `https://oferaltman11-spec.github.io/open-when-letters`
+Canonical/OG/sitemap/JSON-LD use `https://mosaicstudioshq.com/open-when-letters`
 (search-replace this string when a custom domain is added; 404.html uses it for links too).
 Everything else is relative; share links are built from `new URL('.', location.href)`.
 
