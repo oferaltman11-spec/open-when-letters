@@ -499,11 +499,11 @@
   <details><summary>Can I edit after I send it?</summary><p>The link contains the letters, so changing them makes a new link, which needs a new purchase. Edit freely and preview as much as you like before you seal the set.</p></details>
   <details><summary>How much can I write?</summary><p>Up to 12 letters, sharing about 6 KB of space after compression — usually 8,000 characters or more in total — a few pages of writing. The meter at the bottom of the builder shows how much room you have left.</p></details>
   <details><summary>Can they print or save the letters?</summary><p>Yes. Every letter has a print button, and they can print all opened letters at once or choose “Save as PDF” in the print dialog.</p></details>
-  <p style="margin-top:18px; font-size:.9rem;">Questions or a problem with a purchase? Email <a href="mailto:riggedwheel@yahoo.com">riggedwheel@yahoo.com</a>.</p>
+  <p style="margin-top:18px; font-size:.9rem;">Questions or a problem with a purchase? Email <a href="mailto:mosaicstudiosinfo@yahoo.com">mosaicstudiosinfo@yahoo.com</a>.</p>
 </section>
 
 <footer>
-  <a href="pricing/">Pricing</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="mailto:riggedwheel@yahoo.com">Contact</a>
+  <a href="pricing/">Pricing</a> · <a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="mailto:mosaicstudiosinfo@yahoo.com">Contact</a>
   <p style="margin-top:8px;">© 2026 Open When Letters</p>
 </footer>
 
@@ -833,7 +833,7 @@ const sealSvg = () => `<svg class="seal-big" viewBox="0 0 100 100" aria-hidden="
 async function confirmPayment(sid) {
   const co = lsGet(K_CHECKOUT);
   if (!co || !co.g) {
-    paySheet(`<button class="x" type="button" data-close aria-label="Close">×</button><h3>Thanks for your purchase</h3><p class="hint" style="margin-top:8px">We couldn’t find your letters on this device. Please open this page in the same browser you used to write them, or email <a href="mailto:riggedwheel@yahoo.com">riggedwheel@yahoo.com</a> and we’ll help.</p>`);
+    paySheet(`<button class="x" type="button" data-close aria-label="Close">×</button><h3>Thanks for your purchase</h3><p class="hint" style="margin-top:8px">We couldn’t find your letters on this device. Please open this page in the same browser you used to write them, or email <a href="mailto:mosaicstudiosinfo@yahoo.com">mosaicstudiosinfo@yahoo.com</a> and we’ll help.</p>`);
     return;
   }
   state = co.state; openIdx = -1; renderAll();
@@ -841,12 +841,12 @@ async function confirmPayment(sid) {
   let res;
   try { res = await checkGift(sid, co.h); }
   catch (e) {
-    paySheet(`<button class="x" type="button" data-close aria-label="Close">×</button>${sealSvg()}<h3>Almost there</h3><p class="hint">We couldn’t reach our server to confirm the payment. Your letters are safe on this device.</p><div class="acts" style="margin-top:14px"><button class="btn primary" id="retryPay" type="button">Try again</button><a class="btn ghost" href="mailto:riggedwheel@yahoo.com">Get help</a></div>`);
+    paySheet(`<button class="x" type="button" data-close aria-label="Close">×</button>${sealSvg()}<h3>Almost there</h3><p class="hint">We couldn’t reach our server to confirm the payment. Your letters are safe on this device.</p><div class="acts" style="margin-top:14px"><button class="btn primary" id="retryPay" type="button">Try again</button><a class="btn ghost" href="mailto:mosaicstudiosinfo@yahoo.com">Get help</a></div>`);
     $('#retryPay').onclick = () => confirmPayment(sid);
     return;
   }
   if (!res.valid) {
-    paySheet(`<button class="x" type="button" data-close aria-label="Close">×</button><h3>We couldn’t confirm that payment</h3><p class="hint" style="margin-top:8px">The checkout doesn’t match this set of letters (or it didn’t complete). If you were charged, email <a href="mailto:riggedwheel@yahoo.com">riggedwheel@yahoo.com</a> with your receipt and we’ll sort it out.</p><div class="acts" style="margin-top:14px"><button class="btn ghost" id="retryPay" type="button">Check again</button><button class="btn primary" type="button" data-close>Back to my letters</button></div>`);
+    paySheet(`<button class="x" type="button" data-close aria-label="Close">×</button><h3>We couldn’t confirm that payment</h3><p class="hint" style="margin-top:8px">The checkout doesn’t match this set of letters (or it didn’t complete). If you were charged, email <a href="mailto:mosaicstudiosinfo@yahoo.com">mosaicstudiosinfo@yahoo.com</a> with your receipt and we’ll sort it out.</p><div class="acts" style="margin-top:14px"><button class="btn ghost" id="retryPay" type="button">Check again</button><button class="btn primary" type="button" data-close>Back to my letters</button></div>`);
     $('#retryPay').onclick = () => confirmPayment(sid);
     return;
   }
