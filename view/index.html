@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Open When… letters for you</title>
+<meta name="description" content="Someone wrote you a bundle of open when letters. Tap an envelope to open it when the moment comes.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open When Letters">
+<meta property="og:title" content="You have letters 💌">
+<meta property="og:description" content="Someone wrote you open when letters. Open each one when the moment comes.">
+<meta property="og:image" content="https://oferaltman11-spec.github.io/open-when-letters/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #efe6d8; --env: #f4ead8; --env-in: #e3d3b8; --flap: #ecdfc8; --paper: #fbf7ef; --ink: #2b2230; --env-ink: #3b2c33;
+    --chrome: #2a1f2d; --chrome-2: #6b5c66; --seal: #8c1c2b; --hand: 'Caveat', cursive; --hand-scale: 1.3; --hand-style: normal;
+    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: 'Figtree', system-ui, sans-serif; background: var(--bg) var(--noise); color: var(--chrome); min-height: 100vh; min-height: 100dvh; line-height: 1.5; transition: background-color .4s; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #3b6ea5; outline-offset: 3px; border-radius: 8px; }
+  a { color: inherit; }
+
+  .banner { position: sticky; top: 0; z-index: 40; display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 9px 14px; background: #2a1f2d; color: #f5eee3; font-size: .86rem; text-align: center; }
+  .banner a { background: #f5eee3; color: #2a1f2d; text-decoration: none; font-weight: 700; padding: 5px 12px; border-radius: 999px; font-size: .8rem; white-space: nowrap; }
+  body.unpaid .banner { display: flex; }
+  .pvbar { display: none; position: sticky; top: 0; z-index: 40; background: #a97c2f; color: #fff; text-align: center; font-size: .78rem; font-weight: 600; letter-spacing: .04em; padding: 6px 10px; }
+  body.preview .pvbar { display: block; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+  .tools { display: flex; justify-content: flex-end; gap: 8px; }
+  .ibtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--chrome) 20%, transparent); background: color-mix(in srgb, var(--paper) 55%, transparent); display: grid; place-items: center; color: var(--chrome); }
+  .ibtn svg { width: 19px; height: 19px; }
+  .ibtn[aria-pressed="true"] { background: var(--chrome); color: var(--bg); }
+
+  .hello { text-align: center; padding: 6px 6px 18px; }
+  .eyebrow { font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: var(--chrome-2); font-weight: 600; }
+  .hello h1 { font-family: var(--hand); font-style: var(--hand-style); font-weight: 400; font-size: calc(2.3rem * var(--hand-scale)); line-height: 1.15; margin: 4px 0 2px; color: var(--chrome); overflow-wrap: anywhere; }
+  .hello p { color: var(--chrome-2); font-size: .95rem; }
+  .hello .how { margin-top: 6px; font-size: .84rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; padding: 6px 2px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 24px; } }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .slot { background: none; border: none; padding: 0; text-align: center; display: block; width: 100%; transform: rotate(var(--rot)); transition: transform .25s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; animation: drop .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+  .slot:hover { transform: rotate(0) translateY(-4px); }
+  .slot:active { transform: rotate(0) scale(.97); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-14px) rotate(var(--rot)); } }
+
+  /* Envelope */
+  .env { position: relative; width: 100%; aspect-ratio: 3 / 2; perspective: 900px; filter: drop-shadow(0 6px 10px rgba(40,25,20,.18)); }
+  .env > * { position: absolute; }
+  .env-back { inset: 0; border-radius: 6px; background: var(--env-in) var(--noise); }
+  .env-letter { left: 7%; right: 7%; top: 6%; bottom: 6%; background: var(--paper) var(--noise); border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .7s cubic-bezier(.3,.7,.2,1); padding: 9% 10%; overflow: hidden; }
+  .env-letter i { display: block; height: 5%; margin-bottom: 7%; border-radius: 3px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+  .env-letter i:nth-child(2) { width: 82%; } .env-letter i:nth-child(3) { width: 90%; } .env-letter i:nth-child(4) { width: 60%; }
+  .env-front { inset: 0; border-radius: 6px; background: linear-gradient(to top right, transparent 49.6%, rgba(0,0,0,.05) 50%, transparent 50.4%), linear-gradient(to top left, transparent 49.6%, rgba(0,0,0,.05) 50%, transparent 50.4%), var(--env) var(--noise); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
+  .env-flap { left: 0; right: 0; top: 0; height: 60%; transform-origin: 50% 0; transition: transform .6s cubic-bezier(.4,.1,.2,1); transform-style: preserve-3d; z-index: 3; }
+  .env-flap::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.07)), var(--flap) var(--noise); clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,.12)); }
+  .airmail .env-back { box-shadow: inset 0 0 0 5px #f7f3ea; }
+  .airmail .env-front { box-shadow: none; background: var(--env) var(--noise); }
+  .airmail .env::after { content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; z-index: 5; border: 5px solid transparent; border-image: repeating-linear-gradient(135deg, #c8102e 0 9px, transparent 9px 18px, #1d4f91 18px 27px, transparent 27px 36px) 5; }
+  .seal { width: 22%; aspect-ratio: 1; left: 39%; top: 43.5%; z-index: 4; color: var(--seal); filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); transition: transform .35s, opacity .35s; }
+  .seal svg { width: 100%; height: 100%; display: block; }
+  .seal text { font-family: 'Fraunces', Georgia, serif; }
+  .cap { margin-top: 10px; color: var(--chrome); padding: 0 2px; overflow-wrap: anywhere; }
+  .cap .lab { display: block; font-family: var(--hand); font-style: var(--hand-style); font-size: calc(1.02rem * var(--hand-scale)); line-height: 1.12; }
+  .cap small { display: block; color: var(--chrome-2); font-size: .74rem; margin-top: 2px; }
+  .slot.opened .env-flap { transform: rotateX(180deg); z-index: 1; }
+  .slot.opened .seal { opacity: 0; transform: scale(.6); }
+  .slot.opened .env-letter { transform: translateY(-22%); }
+  .slot.opened .cap .lab { opacity: .7; }
+  .lockchip { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--seal) 14%, transparent); color: var(--chrome); }
+
+  .endnote { text-align: center; margin-top: 34px; font-size: .84rem; color: var(--chrome-2); }
+  .endnote a { color: var(--chrome); font-weight: 600; }
+  .endnote .printall { margin-top: 12px; }
+  .pill { border: 1px solid color-mix(in srgb, var(--chrome) 25%, transparent); background: color-mix(in srgb, var(--paper) 60%, transparent); border-radius: 999px; padding: 9px 16px; font-size: .86rem; font-weight: 600; color: var(--chrome); }
+
+  /* Stage: envelope in the middle of the screen */
+  .stage { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--bg) 30%, rgba(24,14,20,.9)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .stage.show { display: flex; animation: fade .25s both; }
+  @keyframes fade { from { opacity: 0; } }
+  #stageEnv { display: flex; flex-direction: column; align-items: center; }
+  .stage .env { width: min(84vw, 440px); transform: scale(.85); opacity: 0; transition: transform .4s cubic-bezier(.2,.9,.3,1.2), opacity .3s; }
+  .stage.in .env { transform: scale(1); opacity: 1; }
+  .stage-label { font-family: var(--hand); font-style: var(--hand-style); color: #fff8ef; text-align: center; font-size: calc(clamp(1.4rem, 6vw, 2rem) * var(--hand-scale)); line-height: 1.15; max-width: 440px; margin-bottom: 22px; text-shadow: 0 2px 12px rgba(0,0,0,.4); overflow-wrap: anywhere; transition: opacity .4s; }
+  .stage.out .stage-label { opacity: 0; }
+  .stage.crack .seal { transform: scale(1.25) rotate(-8deg); opacity: 0; }
+  .stage.open .env-flap { transform: rotateX(180deg); }
+  .stage.under .env-flap { z-index: 1; }
+  .stage.lift .env-letter { transform: translateY(-58%); }
+  .stage.out .env { transform: translateY(30px) scale(.96); opacity: 0; transition-duration: .45s; }
+  .ask { margin-top: 26px; text-align: center; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); max-width: 340px; }
+  .ask p { font-size: 1rem; }
+  .ask .big { font-family: 'Fraunces', serif; font-size: 1.35rem; margin-bottom: 4px; }
+  .ask .btns { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .ask button { border-radius: 999px; padding: 12px 22px; font-weight: 700; border: none; }
+  .ask .go { background: #fff8ef; color: #2a1f2d; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .ask .no { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+  .stage.busy .ask { visibility: hidden; }
+
+  /* Reading view */
+  .reader { position: fixed; inset: 0; z-index: 70; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; background: color-mix(in srgb, var(--bg) 94%, #000); }
+  .reader.show { display: block; animation: fade .35s both; }
+  .reader-in { max-width: 680px; margin: 0 auto; padding: 18px 14px calc(40px + env(safe-area-inset-bottom)); }
+  .rtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; position: sticky; top: 8px; z-index: 2; }
+  .sheet { position: relative; background: var(--paper) var(--noise); color: var(--ink); border-radius: 4px; padding: 34px 26px 40px; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 20px 50px rgba(30,15,20,.25); animation: unfold .6s cubic-bezier(.2,.8,.2,1) both; overflow: hidden; }
+  .sheet.lined { background-image: linear-gradient(90deg, transparent 14px, color-mix(in srgb, #c0392b 28%, transparent) 14px 15px, transparent 15px), var(--noise); }
+  @keyframes unfold { from { transform: translateY(40px) scaleY(.92); opacity: 0; } }
+  .sheet-label { font-family: 'Fraunces', serif; font-style: italic; font-size: .98rem; color: color-mix(in srgb, var(--ink) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); padding-bottom: 12px; margin-bottom: 18px; }
+  .sheet-to { font-family: var(--hand); font-style: var(--hand-style); font-size: calc(1.3rem * var(--hand-scale)); margin-bottom: 8px; }
+  .sheet-body { font-family: var(--hand); font-style: var(--hand-style); font-size: calc(1.22rem * var(--hand-scale)); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sheet-sign { font-family: var(--hand); font-style: var(--hand-style); font-size: calc(1.22rem * var(--hand-scale)); margin-top: 26px; text-align: right; line-height: 1.4; }
+  .sheet-sign b { display: block; font-weight: 400; font-size: 1.15em; }
+  .sheet .mini-seal { position: absolute; right: 18px; top: 14px; width: 34px; height: 34px; color: var(--seal); opacity: .9; filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); }
+  .watermark { display: none; position: absolute; inset: 0; pointer-events: none; align-items: center; justify-content: center; font: 700 4.4rem 'Figtree', sans-serif; letter-spacing: .1em; color: color-mix(in srgb, var(--ink) 8%, transparent); transform: rotate(-24deg); }
+  body.preview .watermark { display: flex; }
+  .rnav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; }
+  .rnav .pill:disabled { opacity: .35; cursor: default; }
+  .rnav .mid { display: flex; gap: 8px; }
+
+  .empty { text-align: center; padding: 80px 20px; color: var(--chrome-2); }
+  .empty h1 { font-family: 'Fraunces', serif; font-weight: 600; color: var(--chrome); font-size: 1.5rem; margin-bottom: 8px; }
+  .empty a.cta { display: inline-block; margin-top: 16px; background: #8c1c2b; color: #fff8ef; text-decoration: none; padding: 12px 20px; border-radius: 12px; font-weight: 700; }
+
+  #spark { position: fixed; inset: 0; pointer-events: none; z-index: 80; }
+  .print-area { display: none; }
+  @media print {
+    @page { margin: 18mm; }
+    body { background: #fff !important; }
+    body > *:not(.print-area) { display: none !important; }
+    .print-area { display: block !important; }
+    .pa-letter { page-break-after: always; break-after: page; color: #222; }
+    .pa-letter:last-child { page-break-after: auto; }
+    .pa-label { font-family: 'Fraunces', serif; font-style: italic; color: #666; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 16px; }
+    .pa-body { font-family: var(--hand); font-style: var(--hand-style); font-size: calc(15pt * var(--hand-scale)); line-height: 1.55; white-space: pre-wrap; }
+    .pa-sign { font-family: var(--hand); font-style: var(--hand-style); font-size: calc(15pt * var(--hand-scale)); text-align: right; margin-top: 20px; }
+    body.print-one .pa-letter:not(.only) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="seal" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4c6 0 8 5 13 6s10-2 14 2 1 9 4 13 9 5 10 11-4 8-4 14 5 9 3 14-8 5-11 9-1 10-6 13-9-1-14 0-8 6-14 6-8-5-13-6-10 2-14-2-1-9-4-13-9-5-10-11 4-8 4-14-5-9-3-14 8-5 11-9 1-10 6-13 9 1 14 0 8-6 14-6z"/><circle cx="50" cy="50" r="31" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="3"/><circle cx="49" cy="49" r="31" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/></symbol>
+</defs></svg>
+
+<div class="pvbar">PREVIEW — this is what they’ll see. Sharing unlocks after you seal it.</div>
+<div class="banner" role="note">Made with Open When Letters <a href="../">Make your own</a></div>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div id="stageEnv"></div>
+  <div class="ask" id="ask"></div>
+</div>
+
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Letter">
+  <div class="reader-in" id="readerIn"></div>
+</div>
+
+<canvas id="spark" aria-hidden="true"></canvas>
+<div class="print-area" id="printArea"></div>
+
+<script>
+const SITE = 'openwhen';
+const API = 'https://wheel-access.riggewheel.workers.dev';
+const LINKS = {};
+
+/* ---- paywall-client.js (shared platform helpers, copied inline) ---- */
+function isMockPay() { try { return new URLSearchParams(location.search).get('mockpay') === '1'; } catch (e) { return false; } }
+async function _paywallPost(path, payload) {
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ site: SITE }, payload)), signal: ctrl.signal });
+    if (r.status >= 500) throw new Error('server_' + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function checkGift(session_id, h) { if (isMockPay()) return { valid: true }; const res = await _paywallPost('/gift', { session_id, h }); return { valid: res.valid === true }; }
+function _bytesFromB64url(str) { const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4); const bin = atob(b64); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function decodeGift(g) {
+  if (typeof g !== 'string' || !/^[A-Za-z0-9_-]+$/.test(g) || g.length > 20000) throw new Error('bad_gift');
+  const stream = new Blob([_bytesFromB64url(g)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+async function hash16(g) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(g)); return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); }
+function readGiftFragment() { const p = new URLSearchParams(location.hash.slice(1)); return { g: p.get('g'), s: p.get('s'), p: p.get('p') }; }
+/* ------------------------------------------------------------------- */
+
+// Must match index.html (same order)
+const THEMES = [
+  { n: 'cream',    bg: '#efe6d8', env: '#f6ecdb', envIn: '#e3d3b8', flap: '#efe2cb', paper: '#fcf8f0', ink: '#2b2230', envInk: '#3b2c33', chrome: '#2a1f2d', chrome2: '#6b5c66', lined: false },
+  { n: 'kraft',    bg: '#e8dcc7', env: '#c9a77c', envIn: '#a98656', flap: '#c19f72', paper: '#f6eedd', ink: '#3a2a1c', envInk: '#2e2116', chrome: '#3a2a1c', chrome2: '#6e5a45', lined: true },
+  { n: 'blush',    bg: '#f4e4df', env: '#f1d3cd', envIn: '#dfb0a8', flap: '#ecc6bf', paper: '#fff8f5', ink: '#4a2530', envInk: '#5a2b37', chrome: '#4a2530', chrome2: '#86606a', lined: false },
+  { n: 'sage',     bg: '#e5eadc', env: '#d2dbc5', envIn: '#b1bfa1', flap: '#c8d3ba', paper: '#f9fbf4', ink: '#26332a', envInk: '#2c3a30', chrome: '#26332a', chrome2: '#5d6b5f', lined: true },
+  { n: 'midnight', bg: '#161b2e', env: '#2c3553', envIn: '#1c2340', flap: '#323c5e', paper: '#1f2742', ink: '#f0e4c6', envInk: '#e9d9a8', chrome: '#f0e4c6', chrome2: '#a9a7b8', lined: false },
+  { n: 'airmail',  bg: '#e3e8ef', env: '#f8f4ea', envIn: '#e6dfcf', flap: '#f1ecdf', paper: '#fdfbf6', ink: '#1f2b4a', envInk: '#1f2b4a', chrome: '#1f2b4a', chrome2: '#5a6680', lined: true }
+];
+const SEALS = ['#8c1c2b', '#b5546a', '#5d2b5c', '#1f3a66', '#2d5a44', '#b8892c', '#262326'];
+const FONTS = [['Caveat', 1.3], ['Homemade Apple', .92], ['Dancing Script', 1.18], ['Kalam', 1.02], ['Shadows Into Light Two', 1.12], ['Cormorant Garamond', 1.12], ['Special Elite', .9], ['La Belle Aurore', 1.15]];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frag = readGiftFragment();
+const PREVIEW = frag.p === '1';
+if (PREVIEW) document.body.classList.add('preview');
+
+let D = null, H = '', opened = new Set(), soundOn = false, cur = -1;
+try { soundOn = localStorage.getItem(SITE + '_sound') === '1'; } catch (e) {}
+
+/* ---- dates ---- */
+function parseDay(s) { if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function isLocked(x) { const d = parseDay(x[2]); return !!d && Date.now() < d.getTime(); }
+function niceDate(s, long) { return parseDay(s).toLocaleDateString(undefined, long ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' }); }
+function daysUntil(s) { const d = parseDay(s); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 86400000); }
+
+/* ---- storage ---- */
+function loadOpened() { if (PREVIEW) return; try { opened = new Set(JSON.parse(localStorage.getItem(SITE + '_opened_' + H)) || []); } catch (e) {} }
+function saveOpened() { if (PREVIEW) return; try { localStorage.setItem(SITE + '_opened_' + H, JSON.stringify([...opened])); } catch (e) {} }
+
+/* ---- theme ---- */
+const fontLoaded = new Set();
+function applyStyle() {
+  const s = Array.isArray(D.s) ? D.s : [0, 0, 0];
+  const th = THEMES[s[0]] || THEMES[0], seal = SEALS[s[1]] || SEALS[0], f = FONTS[s[2]] || FONTS[0];
+  const r = document.documentElement.style;
+  r.setProperty('--bg', th.bg); r.setProperty('--env', th.env); r.setProperty('--env-in', th.envIn); r.setProperty('--flap', th.flap);
+  r.setProperty('--paper', th.paper); r.setProperty('--ink', th.ink); r.setProperty('--env-ink', th.envInk); r.setProperty('--chrome', th.chrome); r.setProperty('--chrome-2', th.chrome2);
+  r.setProperty('--seal', seal); r.setProperty('--hand', `'${f[0]}', cursive`); r.setProperty('--hand-scale', f[1]);
+  r.setProperty('--hand-style', f[0] === 'Cormorant Garamond' ? 'italic' : 'normal');
+  document.body.className = document.body.className.replace(/\bth-\w+|\bairmail\b/g, '').trim() + ' th-' + th.n + (th.n === 'airmail' ? ' airmail' : '');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', th.bg);
+  if (!fontLoaded.has(f[0])) {
+    fontLoaded.add(f[0]);
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + f[0].replace(/ /g, '+') + (f[0] === 'Cormorant Garamond' ? ':ital,wght@1,500' : '') + '&display=swap';
+    document.head.appendChild(l);
+  }
+  th.lined ? document.body.classList.add('lined') : document.body.classList.remove('lined');
+}
+function sealInitial() { return esc(((D.i || (D.f || '')[0] || '') + '').toUpperCase().slice(0, 2)) || '♥'; }
+function envHTML(x, withLetter = true) {
+  return `<div class="env">
+    <div class="env-back"></div>
+    ${withLetter ? '<div class="env-letter"><i></i><i></i><i></i><i></i></div>' : ''}
+    <div class="env-front"></div>
+    <div class="env-flap"></div>
+    <div class="seal"><svg viewBox="0 0 100 100"><use href="#seal"/><text x="50" y="61" text-anchor="middle" font-size="${sealInitial().length > 1 ? 24 : 32}" fill="rgba(255,240,220,.82)">${sealInitial()}</text></svg></div>
+  </div>`;
+}
+
+/* ---- main render ---- */
+function render() {
+  applyStyle();
+  const L = D.l || [];
+  const n = L.length, nOpened = L.filter((x, i) => opened.has(i)).length;
+  const to = (D.t || '').trim(), from = (D.f || '').trim();
+  document.title = (to ? 'For ' + to + ' · ' : '') + 'Open When… letters';
+  $('#app').innerHTML = `
+    <div class="tools">
+      <button class="ibtn" id="soundBtn" type="button" aria-pressed="${soundOn}" aria-label="Sound effects" title="Sound effects">${soundOn ? icoSound : icoMute}</button>
+    </div>
+    <header class="hello">
+      <div class="eyebrow">Open when…</div>
+      <h1>${to ? 'For ' + esc(to) : 'For you'}</h1>
+      <p>${n} ${n === 1 ? 'letter' : 'letters'}${from ? ' from ' + esc(from) : ''}${nOpened ? ` · ${nOpened} opened` : ''}</p>
+      <p class="how">Tap an envelope when the moment comes.</p>
+    </header>
+    <section class="grid" aria-label="Envelopes">
+      ${L.map((x, i) => {
+        const locked = isLocked(x), op = opened.has(i);
+        const rot = ((i * 37) % 7 - 3) * .6;
+        return `<button type="button" class="slot ${op ? 'opened' : ''}" data-i="${i}" style="--rot:${rot}deg;--d:${Math.min(i, 11) * 45}ms"
+          aria-label="${esc(x[0])}${locked ? ', sealed until ' + niceDate(x[2], true) : op ? ', opened' : ''}">
+          ${envHTML(x)}
+          <div class="cap"><span class="lab">${esc(x[0])}</span><span class="st">${locked ? `<span class="lockchip">🔒 Opens ${niceDate(x[2])}</span>` : op ? '<small>Opened ✓</small>' : ''}</span></div>
+        </button>`;
+      }).join('')}
+    </section>
+    <div class="endnote">
+      <div class="printall"><button class="pill" id="printAll" type="button">🖨 Print or save opened letters</button></div>
+      <p style="margin-top:22px"><a href="../">Make your own Open When letters</a></p>
+    </div>`;
+  $('#soundBtn').onclick = toggleSound;
+  $('#printAll').onclick = () => doPrint(-1);
+  document.querySelectorAll('.slot').forEach(b => b.onclick = () => tapEnvelope(+b.dataset.i, b));
+}
+const icoMute = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+const icoSound = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+
+/* ---- open flow ---- */
+let lastFocus = null;
+function tapEnvelope(i, btn) {
+  lastFocus = btn;
+  const x = D.l[i];
+  if (opened.has(i) && !isLocked(x)) { openReader(i); return; }
+  showStage(i);
+}
+function showStage(i) {
+  const x = D.l[i], locked = isLocked(x);
+  cur = i;
+  const st = $('#stage');
+  st.className = 'stage show';
+  $('#stageEnv').innerHTML = `<p class="stage-label">${esc(x[0])}</p>` + envHTML(x);
+  let askHTML;
+  if (locked) {
+    const dd = daysUntil(x[2]);
+    askHTML = `<p class="big" id="askTitle">Sealed until ${niceDate(x[2], true)}</p><p>${dd <= 1 ? 'Tomorrow! Almost there.' : dd + ' days to go. Some things are worth the wait.'}</p>
+      <div class="btns"><button class="go" type="button" data-a="close">I’ll wait</button>${PREVIEW ? '<button class="no" type="button" data-a="open">Preview: open anyway</button>' : ''}</div>`;
+  } else {
+    askHTML = `<p class="big" id="askTitle">Is it time?</p><p>Open this one when the moment is right.</p>
+      <div class="btns"><button class="go" type="button" data-a="open">Open it</button><button class="no" type="button" data-a="close">Not yet</button></div>`;
+  }
+  $('#ask').innerHTML = askHTML;
+  requestAnimationFrame(() => requestAnimationFrame(() => st.classList.add('in')));
+  setTimeout(() => $('#ask [data-a]')?.focus(), 80);
+  $('#ask').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; b.dataset.a === 'open' ? runOpen(i) : closeStage(); };
+  history.pushState({ ow: 'stage' }, '');
+}
+function closeStage(fromPop) {
+  const st = $('#stage'); if (!st.classList.contains('show')) return;
+  st.className = 'stage'; if (!fromPop && history.state && history.state.ow) history.back();
+  lastFocus && lastFocus.focus({ preventScroll: true });
+}
+function runOpen(i) {
+  const st = $('#stage'); st.classList.add('busy');
+  const steps = reduced ? [[0, 'crack open under lift out']] : [[250, 'crack'], [600, 'open'], [900, 'under'], [1050, 'lift'], [1750, 'out']];
+  if (!reduced) { setTimeout(() => sfx('crack'), 250); setTimeout(() => sfx('rustle'), 620); setTimeout(() => sfx('rustle'), 1080); }
+  steps.forEach(([t, c]) => setTimeout(() => c.split(' ').forEach(k => st.classList.add(k)), t));
+  setTimeout(() => {
+    const first = !opened.has(i);
+    opened.add(i); saveOpened();
+    st.className = 'stage';
+    if (history.state && history.state.ow === 'stage') history.replaceState({ ow: 'reader' }, ''); else history.pushState({ ow: 'reader' }, '');
+    openReader(i, true);
+    if (first) sparkle();
+    refreshSlot(i);
+  }, reduced ? 50 : 2050);
+}
+function refreshSlot(i) {
+  const b = document.querySelector(`.slot[data-i="${i}"]`); if (!b) return;
+  b.classList.add('opened'); b.querySelector('.cap .st').innerHTML = '<small>Opened ✓</small>';
+  const n = D.l.length, c = D.l.filter((x, k) => opened.has(k)).length;
+  const from = (D.f || '').trim();
+  document.querySelector('.hello p').textContent = `${n} ${n === 1 ? 'letter' : 'letters'}${from ? ' from ' + from : ''} · ${c} opened`;
+}
+function openReader(i, already) {
+  cur = i;
+  const x = D.l[i];
+  const avail = D.l.map((y, k) => k).filter(k => opened.has(k) && !isLocked(D.l[k]));
+  const pos = avail.indexOf(i), prev = avail[pos - 1], next = avail[pos + 1];
+  const to = (D.t || '').trim(), from = (D.f || '').trim(), so = (D.o || '').trim();
+  $('#readerIn').innerHTML = `
+    <div class="rtop"><span></span><button class="ibtn" type="button" data-a="close" aria-label="Close letter" style="background:var(--paper)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <article class="sheet ${document.body.classList.contains('lined') ? 'lined' : ''}">
+      <svg class="mini-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal"/></svg>
+      <p class="sheet-label">${esc(x[0])}</p>
+      ${to ? `<p class="sheet-to">Dear ${esc(to)},</p>` : ''}
+      <div class="sheet-body">${esc(x[1])}</div>
+      ${(so || from) ? `<p class="sheet-sign">${esc(so)}${from ? `<b>${esc(from)}</b>` : ''}</p>` : ''}
+      <div class="watermark" aria-hidden="true">PREVIEW</div>
+    </article>
+    <nav class="rnav" aria-label="Letters">
+      <button class="pill" type="button" data-a="prev" ${prev == null ? 'disabled' : ''}>← Prev</button>
+      <div class="mid"><button class="pill" type="button" data-a="print">🖨 Print</button></div>
+      <button class="pill" type="button" data-a="next" ${next == null ? 'disabled' : ''}>Next →</button>
+    </nav>
+    <p class="endnote" style="margin-top:22px"><a href="../">Make your own Open When letters</a></p>`;
+  const r = $('#reader'); r.classList.add('show'); r.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  if (!already && !(history.state && history.state.ow === 'reader')) history.pushState({ ow: 'reader' }, '');
+  $('#readerIn').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+    if (b.dataset.a === 'close') closeReader();
+    if (b.dataset.a === 'print') doPrint(i);
+    if (b.dataset.a === 'prev') { sfx('rustle'); openReader(prev, true); }
+    if (b.dataset.a === 'next') { sfx('rustle'); openReader(next, true); }
+  };
+  setTimeout(() => r.querySelector('[data-a=close]').focus({ preventScroll: true }), 50);
+}
+function closeReader(fromPop) {
+  const r = $('#reader'); if (!r.classList.contains('show')) return;
+  r.classList.remove('show'); document.body.style.overflow = '';
+  if (!fromPop && history.state && history.state.ow) history.back();
+  const b = document.querySelector(`.slot[data-i="${cur}"]`); b && b.focus({ preventScroll: true });
+}
+window.addEventListener('popstate', () => { closeReader(true); closeStage(true); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#reader').classList.contains('show')) closeReader(); else closeStage(); }
+  if ($('#reader').classList.contains('show') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const b = $(`#readerIn [data-a=${e.key === 'ArrowRight' ? 'next' : 'prev'}]`); b && !b.disabled && b.click(); }
+});
+
+/* ---- print ---- */
+function doPrint(only) {
+  const so = (D.o || '').trim(), from = (D.f || '').trim(), to = (D.t || '').trim();
+  const idx = D.l.map((x, k) => k).filter(k => k === only || (only < 0 && opened.has(k) && !isLocked(D.l[k])));
+  if (!idx.length) { alert('Open a letter first — then you can print it or save it as a PDF.'); return; }
+  $('#printArea').innerHTML = idx.map(k => `<section class="pa-letter ${k === only ? 'only' : ''}"><p class="pa-label">${esc(D.l[k][0])}</p>${to ? `<p class="pa-body">Dear ${esc(to)},</p>` : ''}<div class="pa-body">${esc(D.l[k][1])}</div><p class="pa-sign">${esc(so)}<br>${esc(from)}</p></section>`).join('');
+  document.body.classList.toggle('print-one', only >= 0);
+  setTimeout(() => window.print(), 50);
+}
+
+/* ---- sound (WebAudio, off by default) ---- */
+let ac = null;
+function toggleSound() {
+  soundOn = !soundOn; try { localStorage.setItem(SITE + '_sound', soundOn ? '1' : '0'); } catch (e) {}
+  const b = $('#soundBtn'); b.setAttribute('aria-pressed', soundOn); b.innerHTML = soundOn ? icoSound : icoMute;
+  if (soundOn) sfx('rustle');
+}
+function sfx(kind) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime, len = kind === 'crack' ? .09 : .38;
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) { const k = i / d.length; d[i] = (Math.random() * 2 - 1) * (kind === 'crack' ? Math.pow(1 - k, 6) : Math.sin(Math.PI * k) * (0.6 + 0.4 * Math.random())); }
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = kind === 'crack' ? 'lowpass' : 'bandpass'; f.frequency.value = kind === 'crack' ? 1800 : 2600; f.Q.value = kind === 'crack' ? .8 : .6;
+    const g = ac.createGain(); g.gain.setValueAtTime(kind === 'crack' ? .55 : .16, t);
+    src.connect(f).connect(g).connect(ac.destination); src.start(t);
+  } catch (e) {}
+}
+
+/* ---- sparkle (gold flecks, first open only) ---- */
+function sparkle() {
+  if (reduced) return;
+  const c = $('#spark'), x = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
+  const seal = getComputedStyle(document.documentElement).getPropertyValue('--seal').trim() || '#8c1c2b';
+  const cols = ['#d9b45a', '#f1d78c', '#c4963c', seal];
+  const P = Array.from({ length: 70 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .42, vx: (Math.random() - .5) * 7, vy: -Math.random() * 8 - 2, r: Math.random() * 3 + 1.2, c: cols[Math.floor(Math.random() * cols.length)], a: 1, rot: Math.random() * 6 }));
+  const start = performance.now();
+  (function step(now) {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    P.forEach(p => { p.vy += .18; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a -= .011; p.rot += .1; if (p.a > 0) { x.globalAlpha = p.a; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); } });
+    if (now - start < 1800) requestAnimationFrame(step); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })(start);
+}
+
+/* ---- boot ---- */
+function showEmpty(title, msg) {
+  $('#app').innerHTML = `<div class="empty"><h1>${title}</h1><p>${msg}</p><a class="cta" href="../">Write your own Open When letters</a></div>`;
+}
+async function show(g) {
+  try { D = await decodeGift(g); if (!D || !Array.isArray(D.l)) throw new Error('bad'); }
+  catch (e) { showEmpty('This letter link looks incomplete', 'Part of the link may have been cut off when it was copied. Ask the sender to send it again, or copy the whole link.'); return false; }
+  H = await hash16(g);
+  loadOpened(); render(); return true;
+}
+(async function boot() {
+  if (!('DecompressionStream' in window)) { showEmpty('Your browser needs an update', 'These letters need a newer browser to open. Try updating, or open the link in Chrome, Safari or Firefox.'); return; }
+  if (PREVIEW) {
+    let pending = null, busy = false;
+    window.addEventListener('message', async e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'ow:render') return;
+      pending = e.data.g; if (busy) return; busy = true;
+      while (pending) { const g = pending; pending = null; if (g !== show._last) { show._last = g; await show(g); if (cur >= 0 && $('#reader').classList.contains('show') && D.l[cur]) openReader(cur, true); } }
+      busy = false;
+    });
+    if (frag.g) await show(frag.g);
+    else $('#app').innerHTML = '<div class="empty"><p>Your preview will appear here as you write.</p></div>';
+    try { parent !== window && parent.postMessage({ type: 'ow:ready' }, location.origin); } catch (e) {}
+    return;
+  }
+  if (!frag.g) { showEmpty('No letters here yet', 'This page opens letters from a private link. If someone sent you one, make sure you copied the whole link.'); return; }
+  window.addEventListener('hashchange', () => location.reload());
+  const ok = await show(frag.g); if (!ok) return;
+  // Payment check: fail open (never hide the letters)
+  if (!frag.s) { document.body.classList.add('unpaid'); return; }
+  try { const r = await checkGift(frag.s, H); if (!r.valid) document.body.classList.add('unpaid'); }
+  catch (e) { /* server unreachable: show the full experience */ }
+})();
+</script>
+</body>
+</html>
